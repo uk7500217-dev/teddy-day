@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Teddy Day | Red & White Cuddles</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --red-love: #d63031;
+            --white-pure: #ffffff;
+            --soft-white: rgba(255, 255, 255, 0.8);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            /* Colorful Cloudy Sky Background */
+            background: linear-gradient(180deg, #a1c4fd 0%, #c2e9fb 30%, #ff9a9e 70%, #fecfef 100%);
+            background-attachment: fixed;
+            overflow: hidden;
+            touch-action: none;
+            opacity: 0;
+            animation: initialFade 2s forwards;
+        }
+
+        @keyframes initialFade {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .scene {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.5rem, 8vw, 3.5rem);
+            color: var(--red-love);
+            margin: 0;
+            text-shadow: 2px 2px 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .instruction {
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            color: #444;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* The Teddy Area */
+        #teddy-container {
+            font-size: 8.5rem;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            user-select: none;
+            filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.1));
+        }
+
+        .squish {
+            transform: scale(0.85) translateY(15px);
+        }
+
+        /* Progress Bar Styling */
+        .meter-container {
+            width: 280px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50px;
+            border: 3px solid var(--white-pure);
+            margin-top: 40px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        #progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff4d4d, #d63031);
+            transition: width 0.4s ease;
+        }
+
+        /* Floating Red Hearts */
+        .heart-particle {
+            position: absolute;
+            pointer-events: none;
+            font-size: 1.8rem;
+            animation: floatUp 1.2s ease-out forwards;
+            z-index: 100;
+            color: var(--red-love);
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-180px) scale(1.6);
+                opacity: 0;
+            }
+        }
+
+        /* Final UI transition */
+        #final-ui {
+            display: none;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: 1.5s ease;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 30px;
+            border: 2px solid var(--white-pure);
+        }
+
+        .show-final {
+            display: block !important;
+            opacity: 1 !important;
+            transform: scale(1) !important;
+        }
+
+        .btn-hug {
+            background: var(--red-love);
+            color: white;
+            padding: 18px 50px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 10px 25px rgba(214, 48, 49, 0.4);
+            transition: 0.3s;
+        }
+
+        .btn-hug:hover {
+            transform: scale(1.05);
+            background: #b32526;
+        }
+    </style>
+</head>
+
+<body>
+
+    <audio id="squeak">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2205/2205-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="scene" id="main-scene">
+        <div id="intro-area">
+            <h1>Cuddle With Me</h1>
+            <p class="instruction">TAP THE TEDDY TO FILL THE LOVE</p>
+        </div>
+
+        <div id="teddy-container" onclick="giveHug(event)">🧸</div>
+
+        <div class="meter-container">
+            <div id="progress"></div>
+        </div>
+        <p id="meter-text"
+            style="margin-top:10px; color: var(--red-love); font-weight: bold; text-shadow: 1px 1px 0 white;">HUG METER:
+            0%</p>
+
+        <div id="final-ui">
+            <h1 style="color: var(--red-love);">Always In My Arms</h1>
+            <p style="color: #444; font-weight: 500;">"I'm sending this teddy to hold you tight until I can do it
+                myself."</p>
+            <button class="btn-hug" onclick="ultimateHug()">HAPPY TEDDY DAY ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        let hugCount = 0;
+        const goal = 15;
+        const teddy = document.getElementById('teddy-container');
+        const progress = document.getElementById('progress');
+        const meterText = document.getElementById('meter-text');
+
+        function giveHug(e) {
+            if (hugCount >= goal) return;
+
+            hugCount++;
+
+            // Squeak Sound
+            const sound = document.getElementById('squeak');
+            sound.currentTime = 0;
+            sound.play();
+
+            // Squish Effect
+            teddy.classList.add('squish');
+            setTimeout(() => teddy.classList.remove('squish'), 150);
+
+            // Update Progress
+            let percent = Math.floor((hugCount / goal) * 100);
+            progress.style.width = percent + "%";
+            meterText.innerText = "HUG METER: " + percent + "%";
+
+            // Red Heart Particles
+            const heart = document.createElement('div');
+            heart.innerHTML = "❤️";
+            heart.className = "heart-particle";
+            // Get click position or center if tapped
+            const x = e.clientX || window.innerWidth / 2;
+            const y = e.clientY || window.innerHeight / 2;
+            heart.style.left = (x - 15) + "px";
+            heart.style.top = (y - 15) + "px";
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1200);
+
+            // Visual evolution of the teddy
+            if (hugCount === 5) teddy.innerText = "🧸🤍"; // Adding white
+            if (hugCount === 10) teddy.innerText = "🧸❤️"; // Adding red
+
+            if (hugCount === goal) {
+                setTimeout(revealEnd, 800);
+            }
+        }
+
+        function revealEnd() {
+            document.getElementById('intro-area').style.opacity = '0';
+            document.getElementById('intro-area').style.transition = '1s';
+            teddy.style.transform = 'scale(3)';
+            teddy.style.opacity = '0';
+            teddy.style.transition = '1.5s ease-in';
+
+            document.querySelector('.meter-container').style.opacity = '0';
+            meterText.style.opacity = '0';
+
+            setTimeout(() => {
+                document.getElementById('intro-area').style.display = 'none';
+                teddy.style.display = 'none';
+                document.querySelector('.meter-container').style.display = 'none';
+                meterText.style.display = 'none';
+
+                const final = document.getElementById('final-ui');
+                final.classList.add('show-final');
+
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#d63031', '#ffffff']
+                });
+            }, 1200);
+        }
+
+        function ultimateHug() {
+            confetti({
+                particleCount: 500,
+                spread: 160,
+                origin: { y: 0.7 },
+                colors: ['#d63031', '#ffffff']
+            });
+            document.querySelector('#final-ui h1').innerText = "You're My Favorite Baby Bear! 🧸❤️";
+        }
+    </script>
+</body>
+
+</html>
